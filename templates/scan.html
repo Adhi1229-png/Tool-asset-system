@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Scanner - Tool Asset Monitoring System</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #6a1b9a;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(106, 27, 154, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #6a1b9a;
+            color: white;
+            padding: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .scanner-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 500px;
+            border: 3px solid #6a1b9a;
+            border-radius: 12px;
+        }
+
+        .btn {
+            background: #6a1b9a;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #5a1a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(106, 27, 154, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            margin: 1rem 0;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #6a1b9a;
+            box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+        }
+
+        .tool-details {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .tool-details h3 {
+            color: #6a1b9a;
+            margin-bottom: 1rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: #666;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .tool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tool-main-info {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tool-number-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .tool-number-display h2 {
+            color: #6a1b9a;
+            font-size: 2.5rem;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .tool-footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .last-updated {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #6a1b9a;
+        }
+
+        .scan-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .camera-controls {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .scanner-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border: 2px solid rgba(106, 27, 154, 0.3);
+            border-radius: 12px;
+        }
+
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #6a1b9a;
+        }
+
+        .corner.top-left {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 8px;
+        }
+
+        .corner.top-right {
+            top: -3px;
+            right: -3px;
+            border-left: none;
+            border-bottom: none;
+            border-top-right-radius: 8px;
+        }
+
+        .corner.bottom-left {
+            bottom: -3px;
+            left: -3px;
+            border-right: none;
+            border-top: none;
+            border-bottom-left-radius: 8px;
+        }
+
+        .corner.bottom-right {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 8px;
+        }
+
+        .scanning-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #6a1b9a, transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                transform: translateY(-125px);
+            }
+            100% {
+                transform: translateY(125px);
+            }
+        }
+
+        .scan-success {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 1000;
+            animation: successPulse 0.5s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📱 QR Code Scanner</h1>
+        <a href="/">← Back to Main System</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Scan Tool QR Code</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Instructions:</strong> Position the QR code within the camera viewfinder. The system will automatically detect and process the QR code.
+                </div>
+                
+                <div class="scanner-container">
+                    <video id="video" autoplay muted playsinline></video>
+                    <div class="scanner-overlay">
+                        <div class="scanner-frame">
+                            <div class="corner top-left"></div>
+                            <div class="corner top-right"></div>
+                            <div class="corner bottom-left"></div>
+                            <div class="corner bottom-right"></div>
+                        </div>
+                        <div class="scanning-indicator">
+                            <div class="scan-line"></div>
+                        </div>
+                    </div>
+                    <div class="camera-controls">
+                        <button id="startBtn" class="btn">📷 Start Camera</button>
+                        <button id="stopBtn" class="btn btn-secondary" disabled>⏹️ Stop Camera</button>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 2rem 0;">
+                    <p style="color: #666; margin-bottom: 1rem;">Or manually enter QR code data:</p>
+                    <textarea id="manualInput" class="form-control" rows="4" placeholder="Paste QR code data here..."></textarea>
+                    <button onclick="processManualInput()" class="btn">Process Data</button>
+                </div>
+
+                <div id="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+        let video = document.getElementById('video');
+        let startBtn = document.getElementById('startBtn');
+        let stopBtn = document.getElementById('stopBtn');
+        let resultDiv = document.getElementById('result');
+
+        // Start camera
+        startBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment' // Use back camera if available
+                    } 
+                });
+                video.srcObject = stream;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                showAlert('success', 'Camera started. Position QR code in viewfinder.');
+            } catch (err) {
+                showAlert('error', 'Error accessing camera: ' + err.message);
+            }
+        });
+
+        // Stop camera
+        stopBtn.addEventListener('click', () => {
+            if (stream) {
+                stopScanning();
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                showAlert('info', 'Camera stopped.');
+            }
+        });
+
+        // Process manual input
+        function processManualInput() {
+            const qrData = document.getElementById('manualInput').value;
+            if (!qrData.trim()) {
+                showAlert('error', 'Please enter QR code data');
+                return;
+            }
+            processQRData(qrData);
+        }
+
+        // Process QR code data
+        function processQRData(qrData) {
+            fetch('/api/scan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ qr_data: qrData })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showAlert('error', data.error);
+                } else {
+                    displayToolDetails(data.tool_data);
+                }
+            })
+            .catch(error => {
+                showAlert('error', 'Error processing QR code: ' + error.message);
+            });
+        }
+
+        // Display tool details
+        function displayToolDetails(tool) {
+            const statusClass = getStatusClass(tool.shut_off_status);
+            const statusText = tool.shut_off_status || 'Unknown';
+            
+            resultDiv.innerHTML = `
+                <div class="tool-details">
+                    <div class="tool-header">
+                        <h3>🔧 Tool Information</h3>
+                        <button onclick="startScanning()" class="btn btn-secondary" style="margin-left: auto;">
+                            📷 Scan Another
+                        </button>
+                    </div>
+                    
+                    <div class="tool-main-info">
+                        <div class="tool-number-display">
+                            <h2>${tool.tool_number}</h2>
+                            <span class="status-indicator ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">🏭 Plant</span>
+                            <span class="detail-value">${tool.plant || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📏 Line</span>
+                            <span class="detail-value">${tool.line || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">⚙️ Stage</span>
+                            <span class="detail-value">${tool.stage || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🏷️ Make</span>
+                            <span class="detail-value">${tool.make || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔧 Type</span>
+                            <span class="detail-value">${tool.type || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📋 Model</span>
+                            <span class="detail-value">${tool.model || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📍 Position</span>
+                            <span class="detail-value">${tool.position || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🎯 Application</span>
+                            <span class="detail-value">${tool.application || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📊 Range</span>
+                            <span class="detail-value">${tool.range_value || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔩 Specified Torque</span>
+                            <span class="detail-value">${tool.specified_torque || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">⏰ Calibration Frequency</span>
+                            <span class="detail-value">${tool.calibration_frequency || 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tool-footer">
+                        <div class="last-updated">
+                            <strong>📅 Last Updated:</strong> ${new Date(tool.updated_at).toLocaleString()}
+                        </div>
+                        <div class="scan-actions">
+                            <button onclick="generateQRForScannedTool('${tool.tool_number}')" class="btn btn-sm">
+                                🔄 Regenerate QR
+                            </button>
+                            <button onclick="editScannedTool('${tool.tool_number}')" class="btn btn-sm btn-secondary">
+                                ✏️ Edit Tool
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showAlert('success', 'Tool information loaded successfully!');
+        }
+
+        // Get status class for styling
+        function getStatusClass(status) {
+            switch (status?.toLowerCase()) {
+                case 'active':
+                    return 'status-active';
+                case 'inactive':
+                    return 'status-inactive';
+                case 'maintenance':
+                    return 'status-maintenance';
+                default:
+                    return 'status-inactive';
+            }
+        }
+
+        // Show alert messages
+        function showAlert(type, message) {
+            const alertClass = `alert-${type}`;
+            const alert = document.createElement('div');
+            alert.className = `alert ${alertClass}`;
+            alert.textContent = message;
+            
+            // Insert at the top of the container
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // QR code detection using jsQR library
+        let scanning = false;
+        let scanInterval;
+
+        video.addEventListener('loadedmetadata', () => {
+            console.log('Video loaded, ready for QR detection');
+            startScanning();
+        });
+
+        function startScanning() {
+            if (scanning) return;
+            scanning = true;
+            
+            // Clear any existing results
+            const resultDiv = document.getElementById('result');
+            if (resultDiv) {
+                resultDiv.innerHTML = '';
+            }
+            
+            scanInterval = setInterval(() => {
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                    
+                    // Use jsQR library for detection
+                    if (typeof jsQR !== 'undefined') {
+                        const code = jsQR(imageData.data, imageData.width, imageData.height);
+                        
+                        if (code) {
+                            console.log('QR Code detected:', code.data);
+                            stopScanning();
+                            showScanSuccess();
+                            setTimeout(() => {
+                                processQRData(code.data);
+                            }, 1000);
+                        }
+                    }
+                }
+            }, 100);
+        }
+
+        function stopScanning() {
+            scanning = false;
+            if (scanInterval) {
+                clearInterval(scanInterval);
+            }
+        }
+
+        function showScanSuccess() {
+            const overlay = document.querySelector('.scanner-overlay');
+            const successIndicator = document.createElement('div');
+            successIndicator.className = 'scan-success';
+            successIndicator.innerHTML = '✅ QR Code Detected!';
+            overlay.appendChild(successIndicator);
+            
+            setTimeout(() => {
+                successIndicator.remove();
+            }, 2000);
+        }
+
+        // Helper functions for scan actions
+        function generateQRForScannedTool(toolNumber) {
+            // Redirect to main page with QR generation
+            window.open(`/?generate=${toolNumber}`, '_blank');
+        }
+
+        function editScannedTool(toolNumber) {
+            // Redirect to main page with edit mode
+            window.open(`/?edit=${toolNumber}`, '_blank');
+        }
+    </script>
+</body>
+</html>

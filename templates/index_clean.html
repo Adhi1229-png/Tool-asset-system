@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Asset Monitoring System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Tool Asset Monitoring System</h1>
+    </div>
+
+    <div class="container">
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+
+        <!-- Add Tool Card -->
+        <div class="card">
+            <div class="card-header">
+                Add New Tool
+            </div>
+            <div class="card-body">
+                <form id="addToolForm">
+                    <div class="form-group">
+                        <label class="form-label" for="tool_number">Tool Number *</label>
+                        <input type="text" class="form-control" id="tool_number" name="tool_number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="plant">Plant</label>
+                        <input type="text" class="form-control" id="plant" name="plant">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="line">Line</label>
+                        <input type="text" class="form-control" id="line" name="line">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="stage">Stage</label>
+                        <input type="text" class="form-control" id="stage" name="stage">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="make">Make</label>
+                        <input type="text" class="form-control" id="make" name="make">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="type">Type</label>
+                        <input type="text" class="form-control" id="type" name="type">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="model">Model</label>
+                        <input type="text" class="form-control" id="model" name="model">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="position">Position</label>
+                        <select class="form-control" id="position" name="position">
+                            <option value="">Select Position</option>
+                            <option value="LH">Left Hand (LH)</option>
+                            <option value="RH">Right Hand (RH)</option>
+                            <option value="Center">Center</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="shut_off_status">Status</label>
+                        <select class="form-control" id="shut_off_status" name="shut_off_status">
+                            <option value="">Select Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="application">Application</label>
+                        <input type="text" class="form-control" id="application" name="application">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="range_value">Range</label>
+                        <input type="text" class="form-control" id="range_value" name="range_value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="specified_torque">Specified Torque</label>
+                        <input type="text" class="form-control" id="specified_torque" name="specified_torque">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="calibration_frequency">Calibration Frequency</label>
+                        <input type="text" class="form-control" id="calibration_frequency" name="calibration_frequency">
+                    </div>
+                    
+                    <button type="submit" class="btn">Add Tool</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Import Tools Card -->
+        <div class="card">
+            <div class="card-header">
+                Import Tools from Excel
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="fileInput">Select Excel File</label>
+                    <input type="file" class="form-control" id="fileInput" accept=".xlsx,.xls,.csv">
+                </div>
+                <button class="btn btn-secondary" id="downloadTemplate">Download Template</button>
+                <p style="margin-top: 1rem; color: #666;">
+                    <strong>Supported formats:</strong> Excel (.xlsx, .xls) and CSV files
+                </p>
+            </div>
+        </div>
+
+        <!-- Tools List Card -->
+        <div class="card">
+            <div class="card-header">
+                Tools List
+                <div style="float: right;">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search tools..." style="width: 200px; display: inline-block;" onkeyup="searchTools()">
+                </div>
+            </div>
+            <div class="card-body">
+                <div style="overflow-x: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Tool Number</th>
+                                <th>Plant</th>
+                                <th>Line</th>
+                                <th>Stage</th>
+                                <th>Make</th>
+                                <th>Type</th>
+                                <th>Model</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="toolsTableBody">
+                            <!-- Tools will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="card">
+            <div class="card-body" style="text-align: center;">
+                <a href="/scan" class="btn">📱 QR Scanner</a>
+                <button class="btn btn-secondary" onclick="loadTools()">🔄 Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tool Details Modal -->
+    <div id="toolModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="toolModalContent">
+                <!-- Tool details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="qrModalContent">
+                <!-- QR code will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

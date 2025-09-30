@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Scanner - Tool Asset Monitoring System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>📱 QR Code Scanner</h1>
+    </div>
+
+    <div class="container">
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Scanner Card -->
+        <div class="card">
+            <div class="card-header">
+                Scan Tool QR Code
+            </div>
+            <div class="card-body">
+                <div class="scanner-container">
+                    <div class="video-container">
+                        <video id="video" autoplay muted playsinline></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <div class="scan-overlay">
+                            <div class="scan-line"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 1rem 0;">
+                        <button class="btn" onclick="startScanning()">Start Scanning</button>
+                        <button class="btn btn-secondary" onclick="stopCamera()">Stop Camera</button>
+                    </div>
+                    
+                    <p style="color: #666; margin-top: 1rem;">
+                        <strong>Instructions:</strong> Point your camera at a tool's QR code to scan it. 
+                        Make sure the QR code is clearly visible and well-lit.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Result -->
+        <div id="scanResult" style="display: none;">
+            <!-- Scan results will be displayed here -->
+        </div>
+
+        <!-- Navigation -->
+        <div class="card">
+            <div class="card-body" style="text-align: center;">
+                <a href="/" class="btn">🏠 Go Home</a>
+                <button class="btn btn-secondary" onclick="startScanning()">🔄 Scan Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/qr-scanner.js') }}"></script>
+</body>
+</html>

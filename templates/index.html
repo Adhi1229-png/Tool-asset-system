@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Asset Monitoring System</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #6a1b9a;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(106, 27, 154, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #6a1b9a;
+            color: white;
+            padding: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #6a1b9a;
+            box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+        }
+
+        .btn {
+            background: #6a1b9a;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #5a1a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(106, 27, 154, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .qr-display {
+            text-align: center;
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .qr-display img {
+            max-width: 200px;
+            border: 2px solid #6a1b9a;
+            border-radius: 8px;
+        }
+
+        .tool-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6a1b9a;
+            margin-top: 1rem;
+        }
+
+        .tools-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .tool-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            transition: background-color 0.3s ease;
+        }
+
+        .tool-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .tool-item:last-child {
+            border-bottom: none;
+        }
+
+        .tool-info {
+            flex: 1;
+        }
+
+        .tool-number-display {
+            font-weight: bold;
+            color: #6a1b9a;
+            font-size: 1.1rem;
+        }
+
+        .tool-details {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .tool-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .scanner-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .scanner-container video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .camera-controls {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .scanner-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px solid rgba(106, 27, 154, 0.3);
+            border-radius: 12px;
+        }
+
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #6a1b9a;
+        }
+
+        .corner.top-left {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 8px;
+        }
+
+        .corner.top-right {
+            top: -3px;
+            right: -3px;
+            border-left: none;
+            border-bottom: none;
+            border-top-right-radius: 8px;
+        }
+
+        .corner.bottom-left {
+            bottom: -3px;
+            left: -3px;
+            border-right: none;
+            border-top: none;
+            border-bottom-left-radius: 8px;
+        }
+
+        .corner.bottom-right {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 8px;
+        }
+
+        .scanning-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #6a1b9a, transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                transform: translateY(-100px);
+            }
+            100% {
+                transform: translateY(100px);
+            }
+        }
+
+        .scan-success {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 1000;
+            animation: successPulse 0.5s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .tool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tool-main-info {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tool-number-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .tool-number-display h2 {
+            color: #6a1b9a;
+            font-size: 2.5rem;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .tool-footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .last-updated {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #6a1b9a;
+        }
+
+        .scan-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .status-indicator {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-maintenance {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-unknown {
+            background-color: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            background: #e9ecef;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: #6a1b9a;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tool-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .tool-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Tool Asset Monitoring System</h1>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('manage')">Manage Tools</button>
+                <button class="nav-tab" onclick="showTab('import')">Import Excel</button>
+                <button class="nav-tab" onclick="showTab('generate')">Generate QR Code</button>
+                <button class="nav-tab" onclick="showTab('scan')">Scan QR Code</button>
+            </div>
+
+            <!-- Manage Tools Tab -->
+            <div id="manage" class="tab-content active">
+                <div class="card-body">
+                    <h2>Add New Tool</h2>
+                    <form id="toolForm">
+                        <div class="grid">
+                            <div class="form-group">
+                                <label for="tool_number">Tool Number *</label>
+                                <input type="text" id="tool_number" name="tool_number" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="plant">Plant</label>
+                                <input type="text" id="plant" name="plant" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="line">Line</label>
+                                <input type="text" id="line" name="line" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="stage">Stage</label>
+                                <input type="text" id="stage" name="stage" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="make">Make</label>
+                                <input type="text" id="make" name="make" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="type">Type</label>
+                                <input type="text" id="type" name="type" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="model">Model</label>
+                                <input type="text" id="model" name="model" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="position">Position</label>
+                                <select id="position" name="position" class="form-control">
+                                    <option value="">Select Position</option>
+                                    <option value="LH">Left Hand (LH)</option>
+                                    <option value="RH">Right Hand (RH)</option>
+                                    <option value="Center">Center</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="shut_off_status">Shut-Off Status</label>
+                                <select id="shut_off_status" name="shut_off_status" class="form-control">
+                                    <option value="">Select Status</option>
+                                    <option value="SHUTOFF">SHUTOFF</option>
+                                    <option value="NON SHUTOFF">NON SHUTOFF</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Other">Other (Custom)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="custom_status_group" style="display: none;">
+                                <label for="custom_shut_off_status">Custom Status</label>
+                                <input type="text" id="custom_shut_off_status" name="custom_shut_off_status" class="form-control" placeholder="Enter custom status">
+                            </div>
+                            <div class="form-group">
+                                <label for="application">Application</label>
+                                <input type="text" id="application" name="application" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="range_value">Range</label>
+                                <input type="text" id="range_value" name="range_value" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="specified_torque">Specified Torque</label>
+                                <input type="text" id="specified_torque" name="specified_torque" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="calibration_frequency">Calibration Frequency</label>
+                                <input type="text" id="calibration_frequency" name="calibration_frequency" class="form-control" placeholder="e.g., Monthly, Quarterly, Annually">
+                            </div>
+                            <div class="form-group">
+                                <label for="serial_number">Serial Number</label>
+                                <input type="text" id="serial_number" name="serial_number" class="form-control" placeholder="Tool serial number">
+                            </div>
+                            <div class="form-group">
+                                <label for="purchase_date">Purchase Date</label>
+                                <input type="date" id="purchase_date" name="purchase_date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="warranty_expiry">Warranty Expiry</label>
+                                <input type="date" id="warranty_expiry" name="warranty_expiry" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="last_calibration_date">Last Calibration Date</label>
+                                <input type="date" id="last_calibration_date" name="last_calibration_date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="next_calibration_date">Next Calibration Date</label>
+                                <input type="date" id="next_calibration_date" name="next_calibration_date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="responsible_person">Responsible Person</label>
+                                <input type="text" id="responsible_person" name="responsible_person" class="form-control" placeholder="Person responsible for the tool">
+                            </div>
+                            <div class="form-group">
+                                <label for="cost">Cost</label>
+                                <input type="number" id="cost" name="cost" class="form-control" placeholder="Purchase cost" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="supplier">Supplier</label>
+                                <input type="text" id="supplier" name="supplier" class="form-control" placeholder="Tool supplier/vendor">
+                            </div>
+                            <div class="form-group">
+                                <label for="custom_field">Custom Field</label>
+                                <input type="text" id="custom_field" name="custom_field" class="form-control" placeholder="Additional custom information">
+                            </div>
+                            <div class="form-group">
+                                <label for="notes">Notes</label>
+                                <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Additional notes or comments"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Add Tool</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Import Excel Tab -->
+            <div id="import" class="tab-content">
+                <div class="card-body">
+                    <h2>Import Tools from Excel</h2>
+                    <p style="color: #666; margin-bottom: 2rem;">
+                        Upload an Excel file (.xlsx, .xls) or CSV file to import multiple tools at once. 
+                        The system will automatically map your columns to the tool fields.
+                    </p>
+                    
+                    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h3 style="color: #6a1b9a; margin-bottom: 1rem;">📋 Instructions:</h3>
+                        <ol style="margin-left: 1.5rem; line-height: 1.6;">
+                            <li>Download the Excel template to see the required format</li>
+                            <li>Fill in your tool data (Tool Number is required for each row)</li>
+                            <li>Upload your completed Excel file</li>
+                            <li>The system will import all tools and show you the results</li>
+                        </ol>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <button onclick="downloadTemplate()" class="btn btn-secondary" style="margin-right: 1rem;">
+                            📥 Download Template
+                        </button>
+                    </div>
+                    
+                    <div style="border: 2px dashed #6a1b9a; border-radius: 8px; padding: 2rem; text-align: center; margin: 2rem 0;">
+                        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleFileSelect(event)">
+                        <button onclick="document.getElementById('excelFile').click()" class="btn" style="margin-bottom: 1rem;">
+                            📁 Choose Excel File
+                        </button>
+                        <p id="fileName" style="color: #666; margin: 0;"></p>
+                    </div>
+                    
+                    <div style="text-align: center;">
+                        <button id="uploadBtn" onclick="uploadFile()" class="btn" disabled>
+                            ⬆️ Upload & Import
+                        </button>
+                    </div>
+                    
+                    <div id="importResult"></div>
+                </div>
+            </div>
+
+            <!-- Generate QR Code Tab -->
+            <div id="generate" class="tab-content">
+                <div class="card-body">
+                    <h2>Generate QR Code</h2>
+                    <div class="form-group">
+                        <label for="qr_tool_number">Tool Number</label>
+                        <input type="text" id="qr_tool_number" class="form-control" placeholder="Enter tool number">
+                    </div>
+                    <button onclick="generateQRCode()" class="btn">Generate QR Code</button>
+                    <div id="qrResult"></div>
+                </div>
+            </div>
+
+            <!-- Scan QR Code Tab -->
+            <div id="scan" class="tab-content">
+                <div class="card-body">
+                    <h2>Scan QR Code</h2>
+                    <div class="alert alert-info">
+                        <strong>Instructions:</strong> Position the QR code within the camera viewfinder. The system will automatically detect and process the QR code.
+                    </div>
+                    
+                    <div class="scanner-container">
+                        <video id="video" autoplay muted playsinline></video>
+                        <div class="scanner-overlay">
+                            <div class="scanner-frame">
+                                <div class="corner top-left"></div>
+                                <div class="corner top-right"></div>
+                                <div class="corner bottom-left"></div>
+                                <div class="corner bottom-right"></div>
+                            </div>
+                            <div class="scanning-indicator">
+                                <div class="scan-line"></div>
+                            </div>
+                        </div>
+                        <div class="camera-controls">
+                            <button id="startBtn" class="btn">📷 Start Camera</button>
+                            <button id="stopBtn" class="btn btn-secondary" disabled>⏹️ Stop Camera</button>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <p style="color: #666; margin-bottom: 1rem;">Or manually enter QR code data:</p>
+                        <textarea id="qr_data" class="form-control" rows="4" placeholder="Paste QR code data here..."></textarea>
+                        <button onclick="processManualInput()" class="btn">Process Data</button>
+                    </div>
+
+                    <div id="scanResult"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools List -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Existing Tools</h2>
+            </div>
+            <div class="card-body">
+                <div id="toolsList" class="tools-list">
+                    <!-- Tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Load tools on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTools();
+        });
+
+        // Handle shut-off status dropdown change
+        document.getElementById('shut_off_status').addEventListener('change', function() {
+            const customGroup = document.getElementById('custom_status_group');
+            if (this.value === 'Other') {
+                customGroup.style.display = 'block';
+            } else {
+                customGroup.style.display = 'none';
+                document.getElementById('custom_shut_off_status').value = '';
+            }
+        });
+
+        // Tool form submission
+        document.getElementById('toolForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const toolData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                toolData[key] = value;
+            }
+            
+            // Handle custom shut-off status
+            if (toolData.shut_off_status === 'Other' && toolData.custom_shut_off_status) {
+                toolData.shut_off_status = toolData.custom_shut_off_status;
+            }
+            delete toolData.custom_shut_off_status;
+            
+            // Ensure tool_number is not empty
+            if (!toolData.tool_number || toolData.tool_number.trim() === '') {
+                showAlert('error', 'Tool number is required');
+                return;
+            }
+            
+            const url = '/api/tools';
+            const method = 'POST';
+            
+            console.log('Sending data:', toolData);
+            console.log('URL:', url);
+            console.log('Method:', method);
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(toolData)
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.error) {
+                    showAlert('error', data.error);
+                } else {
+                    showAlert('success', 'Tool added successfully!');
+                    this.reset();
+                    document.getElementById('custom_status_group').style.display = 'none';
+                    loadTools();
+                }
+            })
+            .catch(error => {
+                showAlert('error', 'Error saving tool: ' + error.message);
+            });
+        });
+
+        // Load all tools
+        function loadTools() {
+            fetch('/api/tools')
+            .then(response => response.json())
+            .then(tools => {
+                const toolsList = document.getElementById('toolsList');
+                toolsList.innerHTML = '';
+                
+                if (tools.length === 0) {
+                    toolsList.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">No tools found. Add your first tool above.</p>';
+                    return;
+                }
+                
+                tools.forEach(tool => {
+                    const toolItem = document.createElement('div');
+                    toolItem.className = 'tool-item';
+                    toolItem.innerHTML = `
+                        <div class="tool-info">
+                            <div class="tool-number-display">${tool.tool_number}</div>
+                            <div class="tool-details">
+                                ${tool.make ? tool.make + ' ' : ''}${tool.type || ''} ${tool.model || ''}
+                                ${tool.plant ? ' | Plant: ' + tool.plant : ''}
+                                ${tool.line ? ' | Line: ' + tool.line : ''}
+                            </div>
+                        </div>
+                        <div class="tool-actions">
+                            <button class="btn btn-sm" onclick="generateQRForTool('${tool.tool_number}')">Generate QR</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteTool('${tool.tool_number}')">Delete</button>
+                        </div>
+                    `;
+                    toolsList.appendChild(toolItem);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading tools:', error);
+            });
+        }
+
+        // Generate QR code for specific tool
+        function generateQRForTool(toolNumber) {
+            showTab('generate');
+            document.getElementById('qr_tool_number').value = toolNumber;
+            generateQRCode();
+        }
+
+        // Generate QR code
+        function generateQRCode() {
+            const toolNumber = document.getElementById('qr_tool_number').value;
+            
+            if (!toolNumber) {
+                showAlert('error', 'Please enter a tool number');
+                return;
+            }
+            
+            fetch(`/api/tools/${toolNumber}/qr`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showAlert('error', data.error);
+                } else {
+                    const qrResult = document.getElementById('qrResult');
+                    qrResult.innerHTML = `
+                        <div class="qr-display">
+                            <img src="${data.qr_code}" alt="QR Code for ${toolNumber}" id="qrImage">
+                            <div class="tool-number">${toolNumber}</div>
+                            <div style="margin-top: 1rem;">
+                                <button onclick="printQRCode('${toolNumber}')" class="btn" style="margin-right: 1rem;">
+                                    🖨️ Print QR Code
+                                </button>
+                                <button onclick="downloadQRCode('${toolNumber}')" class="btn btn-secondary">
+                                    💾 Download QR Code
+                                </button>
+                            </div>
+                            <p style="margin-top: 1rem; color: #666;">
+                                Print this QR code and attach it to the tool. 
+                                When scanned, it will display all current tool information.
+                            </p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                showAlert('error', 'Error generating QR code: ' + error.message);
+            });
+        }
+
+        // Scan QR code
+        function scanQRCode() {
+            const qrData = document.getElementById('qr_data').value;
+            
+            if (!qrData) {
+                showAlert('error', 'Please enter QR code data');
+                return;
+            }
+            
+            fetch('/api/scan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ qr_data: qrData })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showAlert('error', data.error);
+                } else {
+                    displayToolDetails(data.tool_data);
+                }
+            })
+            .catch(error => {
+                showAlert('error', 'Error processing QR code: ' + error.message);
+            });
+        }
+
+        // Display tool details from scanned QR code
+        function displayToolDetails(tool) {
+            const scanResult = document.getElementById('scanResult');
+            scanResult.innerHTML = `
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h3>Tool Details - ${tool.tool_number}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid">
+                            <div><strong>Plant:</strong> ${tool.plant || 'N/A'}</div>
+                            <div><strong>Line:</strong> ${tool.line || 'N/A'}</div>
+                            <div><strong>Stage:</strong> ${tool.stage || 'N/A'}</div>
+                            <div><strong>Make:</strong> ${tool.make || 'N/A'}</div>
+                            <div><strong>Type:</strong> ${tool.type || 'N/A'}</div>
+                            <div><strong>Model:</strong> ${tool.model || 'N/A'}</div>
+                            <div><strong>Position:</strong> ${tool.position || 'N/A'}</div>
+                            <div><strong>Shut-Off Status:</strong> ${tool.shut_off_status || 'N/A'}</div>
+                            <div><strong>Application:</strong> ${tool.application || 'N/A'}</div>
+                            <div><strong>Range:</strong> ${tool.range_value || 'N/A'}</div>
+                            <div><strong>Specified Torque:</strong> ${tool.specified_torque || 'N/A'}</div>
+                            <div><strong>Calibration Frequency:</strong> ${tool.calibration_frequency || 'N/A'}</div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                            <strong>Last Updated:</strong> ${new Date(tool.updated_at).toLocaleString()}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Edit tool
+
+        // Delete tool
+        function deleteTool(toolNumber) {
+            if (confirm(`Are you sure you want to delete tool ${toolNumber}?`)) {
+                fetch(`/api/tools/${toolNumber}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showAlert('error', data.error);
+                    } else {
+                        showAlert('success', 'Tool deleted successfully!');
+                        loadTools();
+                    }
+                })
+                .catch(error => {
+                    showAlert('error', 'Error deleting tool: ' + error.message);
+                });
+            }
+        }
+
+        // Print QR Code
+        function printQRCode(toolNumber) {
+            const qrImage = document.getElementById('qrImage');
+            if (!qrImage) {
+                showAlert('error', 'No QR code to print');
+                return;
+            }
+            
+            // Create a new window for printing
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>QR Code - ${toolNumber}</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            text-align: center;
+                            margin: 0;
+                            padding: 20px;
+                        }
+                        .qr-container {
+                            display: inline-block;
+                            border: 2px solid #6a1b9a;
+                            padding: 20px;
+                            border-radius: 10px;
+                        }
+                        .qr-image {
+                            max-width: 300px;
+                            height: auto;
+                        }
+                        .tool-number {
+                            font-size: 24px;
+                            font-weight: bold;
+                            color: #6a1b9a;
+                            margin-top: 15px;
+                        }
+                        .instructions {
+                            margin-top: 20px;
+                            color: #666;
+                            font-size: 14px;
+                        }
+                        @media print {
+                            body { margin: 0; }
+                            .qr-container { border: 2px solid #000; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="qr-container">
+                        <img src="${qrImage.src}" alt="QR Code for ${toolNumber}" class="qr-image">
+                        <div class="tool-number">${toolNumber}</div>
+                        <div class="instructions">
+                            <p>Tool Asset Monitoring System</p>
+                            <p>Scan this QR code to view tool details</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Download QR Code
+        function downloadQRCode(toolNumber) {
+            const qrImage = document.getElementById('qrImage');
+            if (!qrImage) {
+                showAlert('error', 'No QR code to download');
+                return;
+            }
+            
+            // Create a temporary link to download the image
+            const link = document.createElement('a');
+            link.href = qrImage.src;
+            link.download = `QR_Code_${toolNumber}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert('success', 'QR code downloaded successfully!');
+        }
+
+        // Show alert messages
+        function showAlert(type, message) {
+            const alertClass = type === 'error' ? 'alert-error' : 'alert-success';
+            const alert = document.createElement('div');
+            alert.className = `alert ${alertClass}`;
+            alert.textContent = message;
+            
+            // Insert at the top of the container
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Excel upload functionality
+        let selectedFile = null;
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+                document.getElementById('uploadBtn').disabled = false;
+            }
+        }
+
+        function downloadTemplate() {
+            window.open('/api/template', '_blank');
+        }
+
+        function uploadFile() {
+            if (!selectedFile) {
+                showAlert('error', 'Please select a file first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Uploading...';
+
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showAlert('error', data.error);
+                } else {
+                    const importResult = document.getElementById('importResult');
+                    importResult.innerHTML = `
+                        <div class="alert alert-success">
+                            <h3>✅ Import Successful!</h3>
+                            <p><strong>Imported:</strong> ${data.imported_count} tools</p>
+                            <p><strong>Skipped:</strong> ${data.skipped_count} rows</p>
+                            ${data.errors.length > 0 ? `
+                                <details style="margin-top: 1rem;">
+                                    <summary style="cursor: pointer; font-weight: bold;">⚠️ View Errors (${data.errors.length})</summary>
+                                    <ul style="margin-top: 0.5rem; text-align: left;">
+                                        ${data.errors.map(error => `<li>${error}</li>`).join('')}
+                                    </ul>
+                                </details>
+                            ` : ''}
+                        </div>
+                    `;
+                    showAlert('success', `Successfully imported ${data.imported_count} tools!`);
+                    loadTools(); // Refresh the tools list
+                }
+            })
+            .catch(error => {
+                showAlert('error', 'Error uploading file: ' + error.message);
+            })
+            .finally(() => {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '⬆️ Upload & Import';
+                selectedFile = null;
+                document.getElementById('fileName').textContent = '';
+                document.getElementById('excelFile').value = '';
+            });
+        }
+
+        // Camera scanning functionality
+        let stream = null;
+        let scanning = false;
+        let scanInterval;
+
+        // Initialize camera controls when scan tab is shown
+        function initializeCameraControls() {
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const video = document.getElementById('video');
+
+            if (!startBtn || !stopBtn || !video) return;
+
+            // Start camera
+            startBtn.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            facingMode: 'environment',
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        } 
+                    });
+                    video.srcObject = stream;
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    showAlert('success', 'Camera started successfully!');
+                } catch (err) {
+                    showAlert('error', 'Error accessing camera: ' + err.message);
+                }
+            });
+
+            // Stop camera
+            stopBtn.addEventListener('click', () => {
+                if (stream) {
+                    stopScanning();
+                    stream.getTracks().forEach(track => track.stop());
+                    video.srcObject = null;
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    showAlert('info', 'Camera stopped.');
+                }
+            });
+
+            // Start scanning when video loads
+            video.addEventListener('loadedmetadata', () => {
+                console.log('Video loaded, ready for QR detection');
+                startScanning();
+            });
+        }
+
+        function startScanning() {
+            if (scanning) return;
+            scanning = true;
+            
+            // Clear any existing results
+            const resultDiv = document.getElementById('scanResult');
+            if (resultDiv) {
+                resultDiv.innerHTML = '';
+            }
+            
+            scanInterval = setInterval(() => {
+                const video = document.getElementById('video');
+                if (video && video.readyState === video.HAVE_ENOUGH_DATA) {
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                    
+                    // Use jsQR library for detection
+                    if (typeof jsQR !== 'undefined') {
+                        const code = jsQR(imageData.data, imageData.width, imageData.height);
+                        
+                        if (code) {
+                            console.log('QR Code detected:', code.data);
+                            stopScanning();
+                            showScanSuccess();
+                            setTimeout(() => {
+                                processQRData(code.data);
+                            }, 1000);
+                        }
+                    }
+                }
+            }, 100);
+        }
+
+        function stopScanning() {
+            scanning = false;
+            if (scanInterval) {
+                clearInterval(scanInterval);
+            }
+        }
+
+        function showScanSuccess() {
+            const overlay = document.querySelector('.scanner-overlay');
+            if (overlay) {
+                const successIndicator = document.createElement('div');
+                successIndicator.className = 'scan-success';
+                successIndicator.innerHTML = '✅ QR Code Detected!';
+                overlay.appendChild(successIndicator);
+                
+                setTimeout(() => {
+                    successIndicator.remove();
+                }, 2000);
+            }
+        }
+
+        function processQRData(qrData) {
+            try {
+                const toolData = JSON.parse(qrData);
+                displayScannedToolDetails(toolData);
+            } catch (error) {
+                showAlert('error', 'Invalid QR code data: ' + error.message);
+            }
+        }
+
+        function processManualInput() {
+            const qrData = document.getElementById('qr_data').value;
+            if (!qrData.trim()) {
+                showAlert('error', 'Please enter QR code data');
+                return;
+            }
+            processQRData(qrData);
+        }
+
+        function displayScannedToolDetails(tool) {
+            const statusClass = getStatusClass(tool.shut_off_status);
+            const statusText = tool.shut_off_status || 'Unknown';
+            
+            const resultDiv = document.getElementById('scanResult');
+            resultDiv.innerHTML = `
+                <div class="tool-details">
+                    <div class="tool-header">
+                        <h3>🔧 Tool Information</h3>
+                        <button onclick="startScanning()" class="btn btn-secondary" style="margin-left: auto;">
+                            📷 Scan Another
+                        </button>
+                    </div>
+                    
+                    <div class="tool-main-info">
+                        <div class="tool-number-display">
+                            <h2>${tool.tool_number}</h2>
+                            <span class="status-indicator ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">🏭 Plant</span>
+                            <span class="detail-value">${tool.plant || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📏 Line</span>
+                            <span class="detail-value">${tool.line || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">⚙️ Stage</span>
+                            <span class="detail-value">${tool.stage || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🏷️ Make</span>
+                            <span class="detail-value">${tool.make || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔧 Type</span>
+                            <span class="detail-value">${tool.type || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📋 Model</span>
+                            <span class="detail-value">${tool.model || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📍 Position</span>
+                            <span class="detail-value">${tool.position || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🎯 Application</span>
+                            <span class="detail-value">${tool.application || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📊 Range</span>
+                            <span class="detail-value">${tool.range_value || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔩 Specified Torque</span>
+                            <span class="detail-value">${tool.specified_torque || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">⏰ Calibration Frequency</span>
+                            <span class="detail-value">${tool.calibration_frequency || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔢 Serial Number</span>
+                            <span class="detail-value">${tool.serial_number || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📅 Purchase Date</span>
+                            <span class="detail-value">${tool.purchase_date || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🛡️ Warranty Expiry</span>
+                            <span class="detail-value">${tool.warranty_expiry || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔧 Last Calibration</span>
+                            <span class="detail-value">${tool.last_calibration_date || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📋 Next Calibration</span>
+                            <span class="detail-value">${tool.next_calibration_date || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">👤 Responsible Person</span>
+                            <span class="detail-value">${tool.responsible_person || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">💰 Cost</span>
+                            <span class="detail-value">${tool.cost ? '$' + tool.cost : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🏪 Supplier</span>
+                            <span class="detail-value">${tool.supplier || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔧 Custom Field</span>
+                            <span class="detail-value">${tool.custom_field || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📝 Notes</span>
+                            <span class="detail-value">${tool.notes || 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tool-footer">
+                        <div class="last-updated">
+                            <strong>📅 Last Updated:</strong> ${new Date(tool.updated_at).toLocaleString()}
+                        </div>
+                        <div class="scan-actions">
+                            <button onclick="generateQRForScannedTool('${tool.tool_number}')" class="btn btn-sm">
+                                🔄 Regenerate QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showAlert('success', 'Tool information loaded successfully!');
+        }
+
+        function getStatusClass(status) {
+            switch (status?.toLowerCase()) {
+                case 'active':
+                    return 'status-active';
+                case 'inactive':
+                    return 'status-inactive';
+                case 'maintenance':
+                    return 'status-maintenance';
+                default:
+                    return 'status-unknown';
+            }
+        }
+
+        function generateQRForScannedTool(toolNumber) {
+            // Switch to generate tab and set the tool number
+            showTab('generate');
+            document.getElementById('qrToolNumber').value = toolNumber;
+            generateQRCode();
+        }
+
+
+        // Initialize camera controls when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCameraControls();
+        });
+    </script>
+</body>
+</html>
